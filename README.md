@@ -1,59 +1,124 @@
-# InventarioP1Crud
+# Inventario P1 – CRUD en Angular con rutas y decoradores
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Taller de **Programación 1** · Universidad Central del Ecuador (UCE)
+**Autor:** Francisco Xavier Pástor Ortega
 
-## Development server
+## Descripción
 
-To start a local development server, run:
+Aplicación web de inventario hecha con Angular. Permite **listar, buscar, crear, ver detalle, editar y eliminar** productos. Los datos se guardan en el navegador con `localStorage`, por lo que no necesita servidor.
+
+## Tecnologías
+
+- Angular 22 (componentes standalone)
+- TypeScript
+- Angular Router (rutas, parámetro `:id`, ruta comodín)
+- Formularios reactivos (`FormGroup`, `FormControl`, `Validators`)
+- `localStorage` para persistencia
+
+## Instalación y ejecución
+
+Requisitos: Node.js (versión compatible con Angular 22) y Angular CLI.
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abrir en el navegador: <http://localhost:4200/productos>
 
-## Code scaffolding
+## Rutas
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Ruta | Pantalla |
+|------|----------|
+| `/` | Inicio |
+| `/productos` | Listado, búsqueda y total del inventario |
+| `/productos/nuevo` | Formulario para crear |
+| `/productos/editar/:id` | Formulario para editar |
+| `/productos/:id` | Detalle de un producto |
+| `**` | Cualquier ruta desconocida redirige al inicio |
 
-```bash
-ng generate component component-name
+## Estructura del proyecto
+
+```text
+src/
+├── environments/              # environment.ts y environment.development.ts
+└── app/
+    ├── models/producto.ts     # interface Producto y tipo ProductoEntrada
+    ├── services/productos.ts  # ProductosService (CRUD + localStorage)
+    ├── components/
+    │   └── producto-tarjeta/  # tarjeta reutilizable (@Input / @Output)
+    ├── pages/
+    │   ├── inicio/
+    │   ├── productos/         # listado
+    │   ├── producto-formulario/  # crear y editar
+    │   └── producto-detalle/
+    ├── app.routes.ts          # definición de rutas
+    ├── app.config.ts          # provideRouter(routes)
+    ├── app.ts / app.html      # componente raíz con menú y <router-outlet />
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Decoradores usados
 
-```bash
-ng generate --help
-```
+| Decorador | Dónde | Para qué |
+|-----------|-------|----------|
+| `@Component` | páginas y tarjeta | Define plantilla, selector e imports del componente |
+| `@Injectable({ providedIn: 'root' })` | `ProductosService` | Un único servicio compartido, inyectado con `inject()` |
+| `@Input({ required: true })` | `producto-tarjeta` | Recibe el producto desde el listado |
+| `@Output` + `EventEmitter` | `producto-tarjeta` | Avisa al listado cuando se pide editar o borrar |
 
-## Building
+## Persistencia
 
-To build the project run:
+El servicio guarda la lista en `localStorage` con la clave `p1_inventario_productos`. Si no hay datos guardados, carga 5 productos iniciales: Laptop, Mouse, Teclado, Monitor y Router "**Total: 5 · Valor del inventario: $9284**".
 
-```bash
-ng build
-```
+## Validaciones del formulario
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Nombre: obligatorio, mínimo 2 caracteres
+- Categoría: obligatoria
+- Precio: mayor que 0
+- Stock: no puede ser negativo
+- El botón **Guardar** se desactiva mientras el formulario sea inválido
 
-## Running unit tests
+## Pruebas funcionales
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+| # | Prueba | Resultado esperado | Resultado | Evidencia |
+|---|--------|--------------------|-----------|-----------|
+| 1 | Abrir `/` y pasar a `/productos` con el menú | Cambia a `/productos` | ✅ Correcto | — |
+| 2 | Ver 5 registros iniciales y total | 5 productos, Total 5 · $9284 | ✅ Correcto | `01-listado.png` |
+| 3 | Crear un producto y comprobarlo en la lista | Aparece Auriculares; Total 6 · $9584 | ✅ Correcto | — |
+| 4 | Buscar por parte del nombre | `lap` deja solo Laptop | ✅ Correcto | `08-busqueda.png` |
+| 5 | Abrir `/productos/1` | Muestra el detalle de Laptop | ✅ Correcto | `03-detalle.png` |
+| 6 | Editar precio y stock y volver a la lista | Precio 30 y stock 20; Total 6 · $9884 | ✅ Correcto | `04-edicion.png` |
+| 7 | Eliminar tras aceptar la confirmación | El producto desaparece; Total 5 · $9284 | ✅ Correcto | `05-eliminacion.png` |
+| 8 | Recargar el navegador | Los datos se mantienen (localStorage) | ✅ Correcto | — |
+| 9 | Precio negativo, stock negativo y nombre vacío | Mensajes de error y Guardar desactivado | ✅ Correcto | `02-formulario.png` |
+| 10 | Abrir `/productos/999` y una ruta desconocida | `/999` avisa que no existe; `/abc` va al inicio | ✅ Correcto | `06-producto-999.png`, `07-ruta-desconocida.png` |
 
-```bash
-ng test
-```
+## Evidencias
 
-## Running end-to-end tests
+### Listado
+![Listado de productos](capturas/01-listado.png)
 
-For end-to-end (e2e) testing, run:
+### Formulario con validaciones
+![Formulario con errores](capturas/02-formulario.png)
 
-```bash
-ng e2e
-```
+### Detalle
+![Detalle de un producto](capturas/03-detalle.png)
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Edición
+![Edición de un producto](capturas/04-edicion.png)
 
-## Additional Resources
+### Eliminación
+![Confirmación de eliminación](capturas/05-eliminacion.png)
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### Producto inexistente (`/productos/999`)
+![Producto inexistente](capturas/06-producto-999.png)
+
+### Ruta desconocida (`/abc`)
+![Ruta desconocida](capturas/07-ruta-desconocida.png)
+
+### Búsqueda
+![Búsqueda por nombre](capturas/08-busqueda.png)
+
+## Seguridad
+
+El proyecto no contiene credenciales ni claves. Los archivos de `environment` solo guardan el nombre de la clave de `localStorage` y una URL local de ejemplo que no se usa.

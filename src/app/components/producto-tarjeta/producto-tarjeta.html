@@ -1,0 +1,13 @@
+<article class="tarjeta">
+  <h3>{{ producto.nombre }}</h3>
+  <p>Categoría: {{ producto.categoria }}</p>
+  <p>Precio: ${{ producto.precio }}</p>
+  @if (producto.stock < 5) {
+    <p class="alerta">Stock bajo: {{ producto.stock }}</p>
+  } @else {
+    <p>Stock: {{ producto.stock }}</p>
+  }
+  <a [routerLink]="['/productos', producto.id]">Detalle</a>
+  <button type="button" (click)="editar.emit(producto.id)">Editar</button>
+  <button type="button" (click)="borrar.emit(producto.id)">Eliminar</button>
+</article>
