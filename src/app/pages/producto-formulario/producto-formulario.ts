@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductosService } from '../../services/productos';
 
@@ -18,9 +18,13 @@ export class ProductoFormulario {
   editando = this.id > 0;
   error = '';
 
+  // Reto 4: el nombre no puede repetirse, sin importar mayúsculas o minúsculas.
+  private nombreUnico = (control: AbstractControl): ValidationErrors | null =>
+    this.servicio.existeNombre(control.value ?? '', this.id) ? { repetido: true } : null;
+
   formulario = new FormGroup({
     nombre: new FormControl('', { nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2)] }),
+      validators: [Validators.required, Validators.minLength(2), this.nombreUnico] }),
     categoria: new FormControl('', { nonNullable: true,
       validators: [Validators.required] }),
     precio: new FormControl(1, { nonNullable: true,

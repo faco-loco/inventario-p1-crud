@@ -3,6 +3,7 @@ import { Inicio } from './pages/inicio/inicio';
 import { Productos } from './pages/productos/productos';
 import { ProductoFormulario } from './pages/producto-formulario/producto-formulario';
 import { ProductoDetalle } from './pages/producto-detalle/producto-detalle';
+import { Estadisticas } from './pages/estadisticas/estadisticas';
 
 export const routes: Routes = [
   { path: '', component: Inicio },
@@ -10,5 +11,6 @@ export const routes: Routes = [
   { path: 'productos/nuevo', component: ProductoFormulario },
   { path: 'productos/editar/:id', component: ProductoFormulario },
   { path: 'productos/:id', component: ProductoDetalle },
+  { path: 'estadisticas', component: Estadisticas },
   { path: '**', redirectTo: '' }
 ];

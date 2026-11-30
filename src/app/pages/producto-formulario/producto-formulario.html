@@ -5,7 +5,11 @@
     <input formControlName="nombre" />
   </label>
   @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
-    <p class="alerta">Mínimo dos caracteres.</p>
+    @if (formulario.controls.nombre.hasError('repetido')) {
+      <p class="alerta">Ya existe un producto con ese nombre.</p>
+    } @else {
+      <p class="alerta">Mínimo dos caracteres.</p>
+    }
   }
   <label>Categoría
     <input formControlName="categoria" />

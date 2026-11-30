@@ -5,7 +5,12 @@ Taller de **Programación 1** · Universidad Central del Ecuador (UCE)
 
 ## Descripción
 
-Aplicación web de inventario hecha con Angular. Permite **listar, buscar, crear, ver detalle, editar y eliminar** productos. Los datos se guardan en el navegador con `localStorage`, por lo que no necesita servidor.
+Aplicación web de inventario hecha con Angular. Permite **listar, buscar, filtrar, ordenar, crear, ver detalle, editar y eliminar** productos, y consultar estadísticas de precios. Los datos se guardan en el navegador con `localStorage`, por lo que no necesita servidor.
+
+El trabajo se entregó en **dos versiones** dentro de este mismo repositorio:
+
+1. **Versión base** (primer commit): el CRUD completo con las 10 pruebas funcionales obligatorias.
+2. **Versión con retos** (segundo commit): los 6 retos complementarios del taller.
 
 ## Tecnologías
 
@@ -31,10 +36,11 @@ Abrir en el navegador: <http://localhost:4200/productos>
 | Ruta | Pantalla |
 |------|----------|
 | `/` | Inicio |
-| `/productos` | Listado, búsqueda y total del inventario |
+| `/productos` | Listado, búsqueda, filtro por categoría, orden por precio y total del inventario |
 | `/productos/nuevo` | Formulario para crear |
 | `/productos/editar/:id` | Formulario para editar |
 | `/productos/:id` | Detalle de un producto |
+| `/estadisticas` | Precio promedio y precio máximo |
 | `**` | Cualquier ruta desconocida redirige al inicio |
 
 ## Estructura del proyecto
@@ -51,7 +57,8 @@ src/
     │   ├── inicio/
     │   ├── productos/         # listado
     │   ├── producto-formulario/  # crear y editar
-    │   └── producto-detalle/
+    │   ├── producto-detalle/
+    │   └── estadisticas/      # promedio y máximo de precios
     ├── app.routes.ts          # definición de rutas
     ├── app.config.ts          # provideRouter(routes)
     ├── app.ts / app.html      # componente raíz con menú y <router-outlet />
@@ -68,17 +75,21 @@ src/
 
 ## Persistencia
 
-El servicio guarda la lista en `localStorage` con la clave `p1_inventario_productos`. Si no hay datos guardados, carga 5 productos iniciales: Laptop, Mouse, Teclado, Monitor y Router "**Total: 5 · Valor del inventario: $9284**".
+El servicio guarda la lista en `localStorage` con la clave `p1_inventario_productos`. Si no hay datos guardados, carga **15 productos iniciales** en 3 categorías (Computadoras, Perifericos y Redes): **Total: 15 · Valor del inventario: $16094**.
+
+En la versión base eran 5 productos (Laptop, Mouse, Teclado, Monitor y Router; Total 5 · $9284).
 
 ## Validaciones del formulario
 
-- Nombre: obligatorio, mínimo 2 caracteres
+- Nombre: obligatorio, mínimo 2 caracteres y **no puede repetirse** (se ignoran mayúsculas, minúsculas y espacios en los extremos)
 - Categoría: obligatoria
 - Precio: mayor que 0
 - Stock: no puede ser negativo
 - El botón **Guardar** se desactiva mientras el formulario sea inválido
 
-## Pruebas funcionales
+## Pruebas funcionales obligatorias
+
+Se hicieron con la **versión base**, que cargaba 5 productos iniciales. Con la versión de retos el inventario inicial tiene 15 productos, pero el comportamiento de cada prueba es el mismo.
 
 | # | Prueba | Resultado esperado | Resultado | Evidencia |
 |---|--------|--------------------|-----------|-----------|
@@ -93,7 +104,18 @@ El servicio guarda la lista en `localStorage` con la clave `p1_inventario_produc
 | 9 | Precio negativo, stock negativo y nombre vacío | Mensajes de error y Guardar desactivado | ✅ Correcto | `02-formulario.png` |
 | 10 | Abrir `/productos/999` y una ruta desconocida | `/999` avisa que no existe; `/abc` va al inicio | ✅ Correcto | `06-producto-999.png`, `07-ruta-desconocida.png` |
 
-## Evidencias
+## Retos complementarios
+
+| Reto | Qué hace | Dónde está |
+|------|----------|------------|
+| 1 | 15 productos iniciales clasificados en 3 categorías | `services/productos.ts` |
+| 2 | Filtro por categoría, junto con la búsqueda por nombre | `pages/productos` |
+| 3 | Contador de productos con stock menor a 5 | `pages/productos` |
+| 4 | Impide nombres repetidos ignorando mayúsculas y minúsculas | `services/productos.ts` (`existeNombre`) y `pages/producto-formulario` |
+| 5 | Botón para ordenar por precio ascendente y descendente | `pages/productos` |
+| 6 | Página `/estadisticas` con promedio y máximo de precio | `pages/estadisticas` |
+
+## Evidencias de la versión base
 
 ### Listado
 ![Listado de productos](capturas/01-listado.png)
@@ -118,6 +140,23 @@ El servicio guarda la lista en `localStorage` con la clave `p1_inventario_produc
 
 ### Búsqueda
 ![Búsqueda por nombre](capturas/08-busqueda.png)
+
+## Evidencias de los retos
+
+### Retos 1 y 3: 15 productos y contador de stock bajo
+![Listado con 15 productos](capturas/09-listado-15.png)
+
+### Reto 2: filtro por categoría
+![Filtro por categoría](capturas/10-filtro-categoria.png)
+
+### Reto 5: orden por precio
+![Orden por precio](capturas/11-orden-precio.png)
+
+### Reto 4: nombre repetido
+![Nombre repetido](capturas/12-nombre-repetido.png)
+
+### Reto 6: estadísticas
+![Estadísticas de precios](capturas/13-estadisticas.png)
 
 ## Seguridad
 
