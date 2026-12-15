@@ -161,3 +161,53 @@ Se hicieron con la **versión base**, que cargaba 5 productos iniciales. Con la 
 ## Seguridad
 
 El proyecto no contiene credenciales ni claves. Los archivos de `environment` solo guardan el nombre de la clave de `localStorage` y una URL local de ejemplo que no se usa.
+## Conexión con FastAPI y MongoDB Atlas
+
+La aplicación ya no guarda los datos en `localStorage`. Ahora consume una **API REST hecha con FastAPI**, que guarda los productos en **MongoDB Atlas** (base de datos en la nube). No hace falta instalar MongoDB ni Docker.
+
+### Arquitectura
+
+```
+environment.ts  →  ProductosApi (servicio)  →  Componentes (pantallas)
+   (apiUrl)          HttpClient: GET/POST/        listado, formulario,
+                     PUT/DELETE                   detalle, estadísticas
+                          │
+                          ▼  HTTP + JSON
+                  FastAPI (backend/main.py)  →  MongoDB Atlas
+```
+
+### Rutas de la API
+
+| Método | Ruta | Qué hace |
+|--------|------|----------|
+| GET | `/productos` | Lista todos |
+| GET | `/productos/buscar?nombre=` | Busca por parte del nombre |
+| GET | `/productos/stock-bajo` | Productos con stock menor a 5 |
+| GET | `/productos/{id}` | Trae un producto |
+| POST | `/productos` | Crea un producto |
+| PUT | `/productos/{id}` | Modifica un producto |
+| DELETE | `/productos/{id}` | Elimina un producto |
+| GET | `/inventario/valor` | Valor total del inventario |
+
+### Cómo ejecutarlo
+
+1. En `backend/`, copiar `.env.example` como `.env` y pegar el enlace de MongoDB Atlas en `MONGO_URL`.
+2. Encender el backend:
+
+```
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn main:app --reload
+```
+
+3. En otra terminal, en la raíz del proyecto:
+
+```
+npm install
+ng serve --open
+```
+
+La API queda en `http://127.0.0.1:8000` (documentación automática en `/docs`) y Angular en `http://localhost:4200`.
+
+El archivo `.env` no se sube a GitHub porque contiene la contraseña de la base de datos.

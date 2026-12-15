@@ -1,13 +1,25 @@
-<article class="tarjeta">
-  <h3>{{ producto.nombre }}</h3>
-  <p>Categoría: {{ producto.categoria }}</p>
-  <p>Precio: ${{ producto.precio }}</p>
-  @if (producto.stock < 5) {
-    <p class="alerta">Stock bajo: {{ producto.stock }}</p>
-  } @else {
-    <p>Stock: {{ producto.stock }}</p>
-  }
-  <a [routerLink]="['/productos', producto.id]">Detalle</a>
-  <button type="button" (click)="editar.emit(producto.id)">Editar</button>
-  <button type="button" (click)="borrar.emit(producto.id)">Eliminar</button>
+<article class="prod">
+  <div [class]="'prod-top ' + claseCategoria">
+    @if (producto.stock < 5) {
+      <span class="badge bajo">Stock bajo</span>
+    } @else {
+      <span class="badge ok">Disponible</span>
+    }
+    <span class="codigo">Código #{{ producto.id }}</span>
+    {{ icono }}
+  </div>
+
+  <div class="prod-body">
+    <h3>{{ producto.nombre }}</h3>
+    <p class="cat">{{ producto.categoria }}</p>
+
+    <div class="fila"><span>Precio</span><b>${{ producto.precio.toFixed(2) }}</b></div>
+    <div class="fila"><span>Stock disponible</span><b>{{ producto.stock }} unidades</b></div>
+
+    <div class="acciones">
+      <a class="btn btn-ghost btn-sm" [routerLink]="['/productos', producto.id]">Ver detalle</a>
+      <button type="button" class="btn btn-edit btn-sm" (click)="editar.emit(producto.id)">Editar</button>
+      <button type="button" class="btn btn-danger btn-sm" (click)="borrar.emit(producto.id)">Eliminar</button>
+    </div>
+  </div>
 </article>

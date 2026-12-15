@@ -1,6 +1,10 @@
 // Configuración usada durante ng serve.
 export const environment = {
   production: false,
-  storageKey: 'p1_inventario_productos',
-  apiUrl: 'http://127.0.0.1:8000/productos'
+
+  // La API de FastAPI corre en el mismo equipo.
+  apiUrl: 'http://127.0.0.1:8000',
+
+  // Cada cuántos milisegundos se recarga la lista sola
+  intervaloSyncMs: 10000
 };

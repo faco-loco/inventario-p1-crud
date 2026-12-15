@@ -1,8 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Subject, forkJoin, switchMap, timer } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { Producto } from '../../models/producto';
-import { ProductosService } from '../../services/productos';
+import { ProductosApi } from '../../services/productos-api';
 import { ProductoTarjeta } from '../../components/producto-tarjeta/producto-tarjeta';
 
 @Component({
@@ -12,49 +15,84 @@ import { ProductoTarjeta } from '../../components/producto-tarjeta/producto-tarj
   templateUrl: './productos.html'
 })
 export class Productos {
-  private servicio = inject(ProductosService);
+  private api = inject(ProductosApi);
   private router = inject(Router);
 
-  productos: Producto[] = [];
+  // Los datos que llegan de la API se guardan en signals:
+  // así la pantalla se actualiza sola cuando llega la respuesta.
+  productos = signal<Producto[]>([]);
+  coincidencias = signal<Producto[]>([]);   // resultado de buscar por nombre
+  valorInventario = signal(0);
+  stockBajo = signal(0);
+  errorApi = signal('');
+
   filtro = '';
-  categoriaFiltro = '';                              // Reto 2: '' significa todas
-  orden: 'ninguno' | 'asc' | 'desc' = 'ninguno';     // Reto 5
+  categoriaFiltro = '';                      // '' significa todas
+  orden: 'ninguno' | 'asc' | 'desc' = 'ninguno';
 
-  constructor() { this.recargar(); }
+  // Cada texto escrito en el buscador pasa por aquí.
+  // switchMap descarta la búsqueda anterior si llega una nueva.
+  private busqueda = new Subject<string>();
 
+  constructor() {
+    this.busqueda
+      .pipe(
+        switchMap(texto => this.api.buscar(texto)),
+        takeUntilDestroyed()
+      )
+      .subscribe(r => this.coincidencias.set(r.productos));
+
+    // Carga al entrar y se repite sola cada intervaloSyncMs.
+    timer(0, environment.intervaloSyncMs)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.recargar());
+  }
+
+  // Pide a la API: la lista, el valor del inventario y el stock bajo.
   recargar(): void {
-    this.productos = this.servicio.listar();
-    // Si ya no existe la categoría elegida, se vuelve a "Todas".
-    if (!this.categorias.includes(this.categoriaFiltro)) this.categoriaFiltro = '';
+    forkJoin({
+      lista: this.api.listar(),
+      valor: this.api.valorInventario(),
+      bajo: this.api.stockBajo()
+    }).subscribe({
+      next: ({ lista, valor, bajo }) => {
+        this.productos.set(lista.productos);
+        this.valorInventario.set(valor.valor_total);
+        this.stockBajo.set(bajo.total);
+        this.errorApi.set('');
+        // Si ya no existe la categoría elegida, se vuelve a "Todas".
+        if (!this.categorias.includes(this.categoriaFiltro)) this.categoriaFiltro = '';
+        // Si hay texto en el buscador, se actualizan también las coincidencias.
+        if (this.filtro.trim() !== '') this.busqueda.next(this.filtro);
+      },
+      error: () => this.errorApi.set(
+        'No se pudo conectar con la API. ¿Está encendido el backend de FastAPI?'
+      )
+    });
   }
 
-  // Reto 2: categorías sin repetir, ordenadas alfabéticamente.
+  cambiarFiltro(texto: string): void {
+    this.filtro = texto;
+    if (texto.trim() !== '') this.busqueda.next(texto);
+  }
+
+  // Categorías sin repetir, ordenadas alfabéticamente.
   get categorias(): string[] {
-    return [...new Set(this.productos.map(p => p.categoria))].sort();
+    return [...new Set(this.productos().map(p => p.categoria))].sort();
   }
 
-  // Filtrado por nombre y categoría, y luego orden por precio.
+  // Búsqueda (API) + filtro por categoría + orden por precio.
   get visibles(): Producto[] {
-    const texto = this.filtro.toLowerCase().trim();
-    const lista = this.productos.filter(p =>
-      p.nombre.toLowerCase().includes(texto) &&
-      (this.categoriaFiltro === '' || p.categoria === this.categoriaFiltro)
+    const base = this.filtro.trim() === '' ? this.productos() : this.coincidencias();
+    const lista = base.filter(p =>
+      this.categoriaFiltro === '' || p.categoria === this.categoriaFiltro
     );
     if (this.orden === 'asc') lista.sort((a, b) => a.precio - b.precio);
     if (this.orden === 'desc') lista.sort((a, b) => b.precio - a.precio);
     return lista;
   }
 
-  get valorTotal(): number {
-    return this.productos.reduce((a, p) => a + p.precio * p.stock, 0);
-  }
-
-  // Reto 3: cantidad de productos con stock menor a 5.
-  get stockBajo(): number {
-    return this.productos.filter(p => p.stock < 5).length;
-  }
-
-  // Reto 5: alterna entre ascendente y descendente.
+  // Alterna entre ascendente y descendente.
   cambiarOrden(): void {
     this.orden = this.orden === 'asc' ? 'desc' : 'asc';
   }
@@ -65,7 +103,9 @@ export class Productos {
 
   eliminar(id: number): void {
     if (!confirm('¿Eliminar este producto?')) return;
-    this.servicio.eliminar(id);
-    this.recargar();
+    this.api.eliminar(id).subscribe({
+      next: () => this.recargar(),
+      error: () => this.errorApi.set('No se pudo eliminar el producto.')
+    });
   }
 }
