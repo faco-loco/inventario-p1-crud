@@ -1,0 +1,55 @@
+<!-- Cinta animada superior -->
+<div class="cinta" aria-hidden="true">
+  <div class="cinta-texto">
+    <span>Tecnología seleccionada ✦ Pedidos en tiempo real ✦ Angular + FastAPI + MongoDB ✦ Stock actualizado cada 10 s ✦</span>
+    <span>Tecnología seleccionada ✦ Pedidos en tiempo real ✦ Angular + FastAPI + MongoDB ✦ Stock actualizado cada 10 s ✦</span>
+  </div>
+</div>
+
+<header class="cabecera">
+  <a routerLink="/" class="marca">
+    <span class="marca-sello">S</span>
+    <span class="marca-texto">Stock<em>Lab</em></span>
+  </a>
+
+  <nav class="nav-tienda">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+    @if (auth.esAdmin()) {
+      <a routerLink="/admin" class="nav-admin">Panel admin ↗</a>
+    }
+  </nav>
+
+  <div class="acciones-cabecera">
+    @if (auth.usuario(); as usuario) {
+      <button type="button" class="btn-texto" (click)="ui.abrir('carrito', 'pedidos')">Mis pedidos</button>
+      <span class="saludo">
+        <span class="avatar-mini">{{ usuario.nombre[0] }}{{ usuario.apellido[0] }}</span>
+        {{ usuario.nombre }}
+      </span>
+      <button type="button" class="btn-texto" (click)="salir()">Salir</button>
+    } @else {
+      <button type="button" class="btn-texto" (click)="ui.abrir('login')">Login</button>
+      <button type="button" class="btn btn-borde" (click)="ui.abrir('registro')">Registro</button>
+    }
+
+    <button type="button" class="bolsa" (click)="ui.abrir('carrito')" aria-label="Abrir carrito">
+      🛒
+      @if (carrito.cantidad() > 0) { <span class="bolsa-numero">{{ carrito.cantidad() }}</span> }
+    </button>
+  </div>
+</header>
+
+<main class="tienda">
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <span class="marca-texto">Stock<em>Lab</em></span>
+  <p>Proyecto de Programación 1 · UCE · {{ anio }} · Francisco Pástor</p>
+</footer>
+
+<!-- Modales (ventanas emergentes) -->
+<app-login-modal />
+<app-registro-modal />
+<app-carrito-modal />

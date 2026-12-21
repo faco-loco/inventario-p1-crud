@@ -1,7 +1,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Producto } from '../../models/producto';
+import { claseCategoria, iconoProducto } from '../../utils/categorias';
 
+// Tarjeta de un producto en la tienda (componente HIJO).
 @Component({
   selector: 'app-producto-tarjeta',
   standalone: true,
@@ -9,34 +11,22 @@ import { Producto } from '../../models/producto';
   templateUrl: './producto-tarjeta.html'
 })
 export class ProductoTarjeta {
-  // @Input recibe datos del componente padre.
+  // @Input: datos que manda el componente padre.
   @Input({ required: true }) producto!: Producto;
+  @Input() enCarrito = 0;          // cuántas unidades ya tiene el carrito
 
-  // @Output envía eventos al componente padre.
-  @Output() editar = new EventEmitter<number>();
-  @Output() borrar = new EventEmitter<number>();
+  // @Output: el hijo AVISA al padre que se hizo clic en "Agregar".
+  @Output() agregar = new EventEmitter<Producto>();
 
-  // Categoría en minúsculas y sin tildes (para elegir ícono y color).
-  private get clave(): string {
-    return this.producto.categoria
-      .trim().toLowerCase()
-      .normalize('NFD').replace(/[̀-ͯ]/g, '');
-  }
-
-  // Ícono según la categoría del producto.
   get icono(): string {
-    switch (this.clave) {
-      case 'computadoras': return '💻';
-      case 'perifericos': return '🖱️';
-      case 'redes': return '📡';
-      default: return '📦';
-    }
+    return iconoProducto(this.producto.nombre, this.producto.categoria);
   }
 
-  // Clase de color según la categoría.
   get claseCategoria(): string {
-    return ['computadoras', 'perifericos', 'redes'].includes(this.clave)
-      ? 'cat-' + this.clave
-      : 'cat-otro';
+    return claseCategoria(this.producto.categoria);
+  }
+
+  get agotado(): boolean {
+    return this.producto.stock === 0;
   }
 }

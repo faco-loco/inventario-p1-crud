@@ -1,25 +1,30 @@
-<article class="prod">
-  <div [class]="'prod-top ' + claseCategoria">
-    @if (producto.stock < 5) {
-      <span class="badge bajo">Stock bajo</span>
+<article class="pieza" [class.pieza-agotada]="agotado">
+  <a class="pieza-vitrina" [class]="claseCategoria" [routerLink]="['/productos', producto.id]">
+    <span class="pieza-codigo">N.º {{ producto.id }}</span>
+    @if (agotado) {
+      <span class="sello sello-rojo">Agotado</span>
+    } @else if (producto.stock < 5) {
+      <span class="sello sello-ambar">Últimas {{ producto.stock }}</span>
     } @else {
-      <span class="badge ok">Disponible</span>
+      <span class="sello sello-verde">Disponible</span>
     }
-    <span class="codigo">Código #{{ producto.id }}</span>
-    {{ icono }}
-  </div>
+    <span class="pieza-icono">{{ icono }}</span>
+  </a>
 
-  <div class="prod-body">
+  <div class="pieza-cuerpo">
+    <p class="pieza-categoria">{{ producto.categoria }}</p>
     <h3>{{ producto.nombre }}</h3>
-    <p class="cat">{{ producto.categoria }}</p>
 
-    <div class="fila"><span>Precio</span><b>${{ producto.precio.toFixed(2) }}</b></div>
-    <div class="fila"><span>Stock disponible</span><b>{{ producto.stock }} unidades</b></div>
-
-    <div class="acciones">
-      <a class="btn btn-ghost btn-sm" [routerLink]="['/productos', producto.id]">Ver detalle</a>
-      <button type="button" class="btn btn-edit btn-sm" (click)="editar.emit(producto.id)">Editar</button>
-      <button type="button" class="btn btn-danger btn-sm" (click)="borrar.emit(producto.id)">Eliminar</button>
+    <div class="pieza-pie">
+      <span class="precio">${{ producto.precio.toFixed(2) }}</span>
+      <button
+        type="button"
+        class="btn-agregar"
+        [disabled]="agotado || enCarrito >= producto.stock"
+        (click)="agregar.emit(producto)"
+        [attr.aria-label]="'Agregar ' + producto.nombre + ' al carrito'">
+        @if (enCarrito > 0) { <b>{{ enCarrito }}</b> } @else { + }
+      </button>
     </div>
   </div>
 </article>

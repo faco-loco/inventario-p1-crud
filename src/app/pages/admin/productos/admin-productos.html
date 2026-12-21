@@ -1,0 +1,108 @@
+<div class="cabeza-pagina">
+  <div>
+    <p class="sobretitulo">Inventario</p>
+    <h1>Productos</h1>
+  </div>
+  <div class="fila-botones">
+    <input class="buscar-tabla" [ngModel]="texto()" (ngModelChange)="texto.set($event)" placeholder="Buscar…" />
+    <button type="button" class="btn btn-vino" (click)="abrirNuevo()">+ Nuevo producto</button>
+  </div>
+</div>
+
+<div class="kpis kpis-3">
+  <div class="kpi"><small>Productos</small><strong>{{ productos().length }}</strong></div>
+  <div class="kpi"><small>Valor del inventario</small><strong>${{ valorTotal().toFixed(2) }}</strong></div>
+  <div class="kpi kpi-alerta"><small>Stock bajo (&lt; 5)</small><strong>{{ stockBajo() }}</strong></div>
+</div>
+
+<div class="tabla-caja">
+  <table class="tabla">
+    <thead>
+      <tr><th>#</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (p of filtrados(); track p.id) {
+        <tr>
+          <td class="tenue">{{ p.id }}</td>
+          <td>
+            <span class="persona">
+              <span class="icono-tabla" [class]="clase(p.categoria)">{{ icono(p.nombre, p.categoria) }}</span>
+              <b>{{ p.nombre }}</b>
+            </span>
+          </td>
+          <td>{{ p.categoria }}</td>
+          <td>${{ p.precio.toFixed(2) }}</td>
+          <td>
+            <span class="pastilla" [class.pastilla-roja]="p.stock < 5">{{ p.stock }}</span>
+          </td>
+          <td class="derecha">
+            <button type="button" class="btn-mini" (click)="abrirEditar(p)">Editar</button>
+            <button type="button" class="btn-mini btn-mini-rojo" (click)="aEliminar.set(p)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="vacio">No hay productos.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal: crear / editar -->
+<app-modal
+  [abierto]="formAbierto()"
+  [etiqueta]="editandoId() ? 'Producto #' + editandoId() : 'Inventario'"
+  [titulo]="editandoId() ? 'Editar producto' : 'Nuevo producto'"
+  (cerrar)="formAbierto.set(false)">
+
+  @if (errorForm()) { <p class="alerta-caja">{{ errorForm() }}</p> }
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()">
+    <label class="campo">
+      <span>Nombre</span>
+      <input formControlName="nombre" placeholder="Ej: Disco SSD" />
+      @if (invalido('nombre')) {
+        <small class="alerta">
+          {{ formulario.controls.nombre.hasError('repetido') ? 'Ya existe un producto con ese nombre.' : 'Mínimo 2 caracteres.' }}
+        </small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Categoría</span>
+      <input formControlName="categoria" list="lista-categorias" placeholder="Computadoras, Perifericos, Redes…" />
+      <datalist id="lista-categorias">
+        @for (c of categorias; track c) { <option [value]="c"></option> }
+      </datalist>
+      @if (invalido('categoria')) { <small class="alerta">La categoría es obligatoria.</small> }
+    </label>
+
+    <div class="dos-columnas">
+      <label class="campo">
+        <span>Precio ($)</span>
+        <input type="number" step="0.01" formControlName="precio" />
+        @if (invalido('precio')) { <small class="alerta">Debe ser mayor que 0.</small> }
+      </label>
+      <label class="campo">
+        <span>Stock</span>
+        <input type="number" step="1" formControlName="stock" />
+        @if (invalido('stock')) { <small class="alerta">No puede ser negativo.</small> }
+      </label>
+    </div>
+
+    <div class="fila-botones">
+      <button type="button" class="btn btn-suave" (click)="formAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="btn btn-vino" [disabled]="formulario.invalid">Guardar</button>
+    </div>
+  </form>
+</app-modal>
+
+<!-- Modal: confirmar eliminación -->
+<app-modal [abierto]="aEliminar() !== null" etiqueta="Confirmar" titulo="Eliminar producto" (cerrar)="aEliminar.set(null)">
+  @if (aEliminar(); as p) {
+    <p>¿Seguro que quieres eliminar <b>{{ p.nombre }}</b>?</p>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-suave" (click)="aEliminar.set(null)">Cancelar</button>
+      <button type="button" class="btn btn-rojo" (click)="eliminar(p)">Sí, eliminar</button>
+    </div>
+  }
+</app-modal>

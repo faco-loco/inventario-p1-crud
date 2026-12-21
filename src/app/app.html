@@ -1,45 +1,9 @@
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-logo">S</div>
-      <div>
-        <h1>StockLab</h1>
-        <small>Inventory system</small>
-      </div>
-    </div>
+<router-outlet />
 
-    <p class="menu-title">MENÚ PRINCIPAL</p>
-    <nav class="menu">
-      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">🏠 Inicio</a>
-      <a routerLink="/productos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">📦 Productos</a>
-      <a routerLink="/productos/nuevo" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">➕ Registrar</a>
-      <a routerLink="/estadisticas" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">📊 Estadísticas</a>
-    </nav>
-
-    <div class="sidebar-foot">
-      <strong><span class="dot"></span>Sistema en línea</strong>
-      Angular · FastAPI · MongoDB
-    </div>
-  </aside>
-
-  <div class="content">
-    <header class="topbar">
-      <div>
-        <small>Panel de control</small>
-        <h2>Gestión de inventario</h2>
-      </div>
-      <div class="user">
-        <div>
-          <b>Francisco Pástor</b>
-          <span>Programación 1</span>
-        </div>
-        <div class="avatar">FP</div>
-      </div>
-    </header>
-
-    <main class="page">
-      <!-- Aquí se muestra el componente asociado a la ruta -->
-      <router-outlet />
-    </main>
+<!-- Aviso flotante (toast) -->
+@if (ui.avisoActual(); as aviso) {
+  <div class="toast" [class.toast-error]="aviso.tipo === 'error'" role="status">
+    <span>{{ aviso.tipo === 'ok' ? '✦' : '!' }}</span>
+    {{ aviso.texto }}
   </div>
-</div>
+}

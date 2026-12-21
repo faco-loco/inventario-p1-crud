@@ -1,58 +1,44 @@
-<div class="page-head">
+<section class="titular">
   <div>
-    <h2>Productos</h2>
-    <p class="sub">Administra y controla los productos de tu inventario.</p>
+    <p class="sobretitulo">Catálogo</p>
+    <h1>Productos <em>({{ productos().length }})</em></h1>
   </div>
-  <a routerLink="/productos/nuevo" class="btn btn-primary">+ Registrar producto</a>
-</div>
-
-@if (errorApi()) {
-  <div class="banner-error">⚠️ {{ errorApi() }}</div>
-}
-
-<section class="stats">
-  <div class="stat">
-    <div class="stat-icon azul">📦</div>
-    <div><small>Total de productos</small><strong>{{ productos().length }}</strong></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon verde">💲</div>
-    <div><small>Valor del inventario</small><strong>${{ valorInventario().toFixed(2) }}</strong></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon rojo">⚠️</div>
-    <div><small>Stock bajo (menos de 5)</small><strong>{{ stockBajo() }}</strong></div>
-  </div>
+  <p class="titular-nota">Elige, agrega al carrito y confirma tu pedido.<br>El stock se actualiza solo cada 10 segundos.</p>
 </section>
 
-<section class="toolbar">
-  <label class="filtro">
-    <span>Buscar</span>
-    <input [ngModel]="filtro" (ngModelChange)="cambiarFiltro($event)" placeholder="Nombre del producto" />
+@if (errorApi()) {
+  <div class="alerta-caja">⚠️ {{ errorApi() }}</div>
+}
+
+<section class="filtros">
+  <label class="buscador">
+    <span>⌕</span>
+    <input [ngModel]="filtro" (ngModelChange)="cambiarFiltro($event)" placeholder="Buscar producto…" />
   </label>
-  <label class="filtro">
-    <span>Categoría</span>
-    <select [(ngModel)]="categoriaFiltro">
-      <option value="">Todas las categorías</option>
-      @for (c of categorias; track c) {
-        <option [value]="c">{{ c }}</option>
-      }
-    </select>
-  </label>
-  <button type="button" class="btn btn-ghost" (click)="cambiarOrden()">
-    Ordenar por precio: {{ orden === 'asc' ? '↑ ascendente' : orden === 'desc' ? '↓ descendente' : 'sin orden' }}
+
+  <div class="categorias-chips">
+    <button type="button" class="chip" [class.chip-activo]="categoriaFiltro === ''" (click)="categoriaFiltro = ''">Todas</button>
+    @for (c of categorias; track c) {
+      <button type="button" class="chip" [class.chip-activo]="categoriaFiltro === c" (click)="categoriaFiltro = c">{{ c }}</button>
+    }
+  </div>
+
+  <button type="button" class="chip" (click)="cambiarOrden()">
+    Precio {{ orden === 'asc' ? '↑' : orden === 'desc' ? '↓' : '↕' }}
   </button>
 </section>
 
-@if (visibles.length === 0) {
-  <div class="vacio">No hay productos que coincidan.</div>
+@if (cargando()) {
+  <p class="vacio">Cargando productos…</p>
+} @else if (visibles.length === 0) {
+  <p class="vacio">No hay productos que coincidan.</p>
 }
 
-<div class="grid">
+<div class="vitrina">
   @for (producto of visibles; track producto.id) {
     <app-producto-tarjeta
       [producto]="producto"
-      (editar)="irEditar($event)"
-      (borrar)="eliminar($event)" />
+      [enCarrito]="carrito.cantidadDe(producto.id)"
+      (agregar)="agregarAlCarrito($event)" />
   }
 </div>

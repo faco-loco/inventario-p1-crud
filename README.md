@@ -3,6 +3,91 @@
 Taller de **Programación 1** · Universidad Central del Ecuador (UCE)
 **Autor:** Francisco Xavier Pástor Ortega
 
+
+## ✦ Versión 3 · StockLab: login, roles, carrito y panel de administrador
+
+Mejora del inventario con **autenticación por roles**, **tienda con carrito**, **pedidos**, **panel de administrador** con rutas hijas (`children`) y **reportes**. Todo conectado a **FastAPI + MongoDB Atlas**.
+
+### Funcionalidades
+
+| Rol | Qué puede hacer |
+|-----|-----------------|
+| Visitante | Ver inicio, catálogo y detalle. Al agregar al carrito se le pide iniciar sesión. |
+| **Cliente** | Registrarse (modal), iniciar sesión (modal), agregar al carrito, confirmar pedidos y ver **Mis pedidos** (Pedido 1, 2, 3…). |
+| **Admin** | Al iniciar sesión entra a `/admin`: **Usuarios** (cambiar rol, eliminar), **Pedidos** (detalle y estado), **Productos** (CRUD con modal) y **Reportes** (extra). |
+
+- **Registro:** nombre, apellido, email, password y edad. Siempre se crea con rol `cliente`; solo un admin puede volver admin a otro usuario.
+- **Login:** la API devuelve un **token** que Angular guarda en `localStorage` y envía en cada petición (`Authorization: Bearer …`) mediante un **interceptor**.
+- **Contraseñas:** se guardan cifradas (PBKDF2 con sal), nunca en texto plano.
+- **Carrito:** controla el stock disponible; al confirmar, la API descuenta el stock y guarda el pedido. Si el admin cancela un pedido, el stock regresa.
+- **Reportes (extra):** ventas totales, ticket promedio, ventas de 7 días, productos más vendidos, ventas por categoría, pedidos por estado y stock bajo. Se puede imprimir o guardar como PDF.
+- **Diseño (extra):** estilo propio “boutique tecnológica” (vino, crema y dorado), hecho solo con CSS.
+
+### Cuentas de prueba (se crean solas al encender el backend)
+
+| Rol | Email | Password |
+|-----|-------|----------|
+| Admin | `admin@stocklab.com` | `Admin123` |
+| Cliente | `cliente@stocklab.com` | `Cliente123` |
+
+### Rutas de Angular
+
+| Ruta | Pantalla |
+|------|----------|
+| `/` | Inicio |
+| `/productos` | Catálogo con carrito |
+| `/productos/:id` | Detalle |
+| `/admin/usuarios` | Panel admin · Usuarios (protegida con `adminGuard`) |
+| `/admin/pedidos` | Panel admin · Pedidos |
+| `/admin/productos` | Panel admin · Productos |
+| `/admin/reportes` | Panel admin · Reportes |
+
+### Rutas nuevas de la API
+
+| Método | Ruta | Quién |
+|--------|------|-------|
+| POST | `/auth/registro` | público |
+| POST | `/auth/login` | público |
+| GET | `/auth/yo` | con sesión |
+| POST | `/auth/logout` | con sesión |
+| POST | `/pedidos` | con sesión |
+| GET | `/pedidos/mios` | con sesión |
+| GET | `/pedidos` | admin |
+| PUT | `/pedidos/{id}/estado` | admin |
+| GET | `/usuarios` | admin |
+| PUT | `/usuarios/{id}/rol` | admin |
+| DELETE | `/usuarios/{id}` | admin |
+| GET | `/reportes` | admin |
+| POST/PUT/DELETE | `/productos…` | admin |
+
+### Flujogramas
+
+Los diagramas están en [`docs/flujogramas.md`](docs/flujogramas.md), escritos en **Mermaid** (GitHub los dibuja solo).
+
+**Flujo técnico del administrador**
+
+![Flujo del administrador](docs/img/flujo-admin.png)
+
+**Flujo del cliente**
+
+![Flujo del cliente](docs/img/flujo-cliente.png)
+
+**Flujo de una petición (componente → servicio → interceptor → API → MongoDB)**
+
+![Flujo técnico](docs/img/flujo-tecnico.png)
+
+### Capturas
+
+| | |
+|---|---|
+| ![Inicio](capturas/v3/01-inicio.png) | ![Catálogo](capturas/v3/02-catalogo.png) |
+| ![Login](capturas/v3/03-login.png) | ![Registro](capturas/v3/04-registro.png) |
+| ![Carrito](capturas/v3/06-carrito.png) | ![Mis pedidos](capturas/v3/07-mis-pedidos.png) |
+| ![Admin usuarios](capturas/v3/08-admin-usuarios.png) | ![Admin pedido](capturas/v3/09-admin-pedido-modal.png) |
+| ![Admin productos](capturas/v3/10-admin-nuevo-producto.png) | ![Reportes](capturas/v3/12-admin-reportes.png) |
+
+---
+
 ## Descripción
 
 Aplicación web de inventario hecha con Angular. Permite **listar, buscar, filtrar, ordenar, crear, ver detalle, editar y eliminar** productos, y consultar estadísticas de precios. Los datos se guardan en el navegador con `localStorage`, por lo que no necesita servidor.

@@ -2,39 +2,43 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Producto } from '../../models/producto';
 import { ProductosApi } from '../../services/productos-api';
+import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
+import { UiService } from '../../services/ui';
+import { claseCategoria, iconoProducto } from '../../utils/categorias';
 
 @Component({
   selector: 'app-producto-detalle',
   standalone: true,
   imports: [RouterLink],
   template: `
-    <div class="page-head">
-      <div>
-        <h2>Detalle del producto</h2>
-        <p class="sub">Información completa registrada en el inventario.</p>
-      </div>
-      <a routerLink="/productos" class="btn btn-ghost">← Volver</a>
-    </div>
+    <a routerLink="/productos" class="volver">← Volver al catálogo</a>
 
     @if (cargando()) {
-      <div class="vacio">Cargando...</div>
+      <p class="vacio">Cargando…</p>
     } @else {
       @if (producto(); as p) {
-        <div class="panel detalle">
-          <div [class]="'prod-top ' + claseCategoria(p)">{{ icono(p) }}</div>
-          <div>
-            <h2>{{ p.nombre }}</h2>
-            <p class="sub">{{ p.categoria }}</p>
-            <div class="fila"><span>Código</span><b>#{{ p.id }}</b></div>
-            <div class="fila"><span>Precio</span><b>\${{ p.precio.toFixed(2) }}</b></div>
-            <div class="fila"><span>Stock</span><b>{{ p.stock }} unidades</b></div>
-            <div class="form-acciones">
-              <a [routerLink]="['/productos/editar', p.id]" class="btn btn-edit">Editar</a>
-            </div>
+        <article class="ficha">
+          <div class="ficha-vitrina" [class]="clase(p.categoria)">
+            <span>{{ icono(p.nombre, p.categoria) }}</span>
           </div>
-        </div>
+          <div class="ficha-texto">
+            <p class="sobretitulo">{{ p.categoria }} · N.º {{ p.id }}</p>
+            <h1>{{ p.nombre }}</h1>
+            <p class="ficha-precio">\${{ p.precio.toFixed(2) }}</p>
+            <dl class="ficha-datos">
+              <div><dt>Stock</dt><dd>{{ p.stock }} unidades</dd></div>
+              <div><dt>En tu carrito</dt><dd>{{ carrito.cantidadDe(p.id) }}</dd></div>
+            </dl>
+            <button type="button" class="btn btn-vino"
+                    [disabled]="p.stock === 0 || carrito.cantidadDe(p.id) >= p.stock"
+                    (click)="agregar(p)">
+              {{ p.stock === 0 ? 'Agotado' : 'Agregar al carrito' }}
+            </button>
+          </div>
+        </article>
       } @else {
-        <div class="vacio">Producto no encontrado.</div>
+        <p class="vacio">Producto no encontrado.</p>
       }
     }
   `
@@ -42,10 +46,16 @@ import { ProductosApi } from '../../services/productos-api';
 export class ProductoDetalle {
   private ruta = inject(ActivatedRoute);
   private api = inject(ProductosApi);
+  private auth = inject(AuthService);
+  private ui = inject(UiService);
+  carrito = inject(CarritoService);
 
   id = Number(this.ruta.snapshot.paramMap.get('id'));
   producto = signal<Producto | undefined>(undefined);
   cargando = signal(true);
+
+  icono = iconoProducto;
+  clase = claseCategoria;
 
   constructor() {
     // GET /productos/{id}. Si la API responde 404, no hay producto.
@@ -55,23 +65,12 @@ export class ProductoDetalle {
     });
   }
 
-  // Categoría en minúsculas y sin tildes.
-  private clave(p: Producto): string {
-    return p.categoria.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  }
-
-  icono(p: Producto): string {
-    switch (this.clave(p)) {
-      case 'computadoras': return '💻';
-      case 'perifericos': return '🖱️';
-      case 'redes': return '📡';
-      default: return '📦';
+  agregar(p: Producto): void {
+    if (!this.auth.logueado()) {
+      this.ui.abrir('login');
+      this.ui.aviso('Inicia sesión para usar el carrito.', 'error');
+      return;
     }
-  }
-
-  claseCategoria(p: Producto): string {
-    return ['computadoras', 'perifericos', 'redes'].includes(this.clave(p))
-      ? 'cat-' + this.clave(p)
-      : 'cat-otro';
+    if (this.carrito.agregar(p)) this.ui.aviso(p.nombre + ' agregado al carrito.');
   }
 }

@@ -1,0 +1,93 @@
+<div class="cabeza-pagina">
+  <div>
+    <p class="sobretitulo">Extra ✦ Análisis</p>
+    <h1>Reportes</h1>
+  </div>
+  <div class="fila-botones no-imprimir">
+    <button type="button" class="btn btn-suave" (click)="cargar()">↻ Actualizar</button>
+    <button type="button" class="btn btn-vino" (click)="imprimir()">🖨️ Imprimir / PDF</button>
+  </div>
+</div>
+
+@if (reporte(); as r) {
+  <p class="solo-imprimir">Reporte StockLab · generado el {{ hoy | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+  <!-- Indicadores -->
+  <div class="kpis">
+    <div class="kpi kpi-oscuro"><small>Ventas totales</small><strong>${{ r.total_ventas.toFixed(2) }}</strong><em>sin cancelados</em></div>
+    <div class="kpi"><small>Pedidos</small><strong>{{ r.total_pedidos }}</strong></div>
+    <div class="kpi"><small>Ticket promedio</small><strong>${{ r.ticket_promedio.toFixed(2) }}</strong></div>
+    <div class="kpi"><small>Clientes</small><strong>{{ r.total_clientes }}</strong></div>
+    <div class="kpi"><small>Valor inventario</small><strong>${{ r.valor_inventario.toFixed(2) }}</strong></div>
+  </div>
+
+  <div class="reporte-grilla">
+    <!-- Ventas de 7 días -->
+    <section class="panel-reporte ancho-2">
+      <h3>Ventas de los últimos 7 días</h3>
+      <div class="barras">
+        @for (d of r.ventas_7_dias; track d.fecha) {
+          <div class="barra-col">
+            <span class="barra-valor">{{ d.total > 0 ? '$' + d.total.toFixed(0) : '' }}</span>
+            <div class="barra" [style.height.%]="(d.total / maxDia()) * 100"></div>
+            <span class="barra-dia">{{ d.fecha | date: 'EEE d' : 'UTC' }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Pedidos por estado -->
+    <section class="panel-reporte">
+      <h3>Pedidos por estado</h3>
+      <ul class="estados-lista">
+        @for (e of estados; track e) {
+          <li><span class="estado estado-{{ e }}">{{ e }}</span><b>{{ r.pedidos_por_estado[e] }}</b></li>
+        }
+      </ul>
+    </section>
+
+    <!-- Top productos -->
+    <section class="panel-reporte ancho-2">
+      <h3>Productos más vendidos</h3>
+      @for (t of r.top_productos; track t.nombre; let i = $index) {
+        <div class="top-fila">
+          <span class="top-pos">{{ i + 1 }}</span>
+          <span class="top-nombre">{{ t.nombre }}</span>
+          <div class="top-pista"><div class="top-barra" [style.width.%]="(t.cantidad / maxTop()) * 100"></div></div>
+          <b>{{ t.cantidad }} u.</b>
+          <span class="tenue">${{ t.total.toFixed(2) }}</span>
+        </div>
+      } @empty {
+        <p class="vacio">Aún no hay ventas.</p>
+      }
+    </section>
+
+    <!-- Ventas por categoría (dona) -->
+    <section class="panel-reporte">
+      <h3>Ventas por categoría</h3>
+      <div class="dona" [style.background]="dona()"><span>{{ r.ventas_por_categoria.length }}<small>categorías</small></span></div>
+      <ul class="leyenda">
+        @for (c of r.ventas_por_categoria; track c.categoria; let i = $index) {
+          <li>
+            <span class="punto" [style.background]="colores[i % colores.length]"></span>
+            {{ c.categoria }} <b>{{ porcentajeCategoria(c.total) }}%</b>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Stock bajo -->
+    <section class="panel-reporte ancho-3">
+      <h3>⚠️ Productos con stock bajo (menos de 5)</h3>
+      <div class="chips-stock">
+        @for (p of r.stock_bajo; track p.id) {
+          <span class="chip-stock">{{ p.nombre }} <b>{{ p.stock }}</b></span>
+        } @empty {
+          <p class="tenue">Todo el inventario tiene stock suficiente.</p>
+        }
+      </div>
+    </section>
+  </div>
+} @else {
+  <p class="vacio">Cargando reportes…</p>
+}
