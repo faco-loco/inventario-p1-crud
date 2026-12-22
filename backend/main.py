@@ -445,7 +445,7 @@ def crear_pedido(datos: PedidoNuevo, usuario: dict = Depends(usuario_actual)):
 
 @app.get("/pedidos/mios")
 def mis_pedidos(usuario: dict = Depends(usuario_actual)):
-    pedidos = list(pedidos_col.find({"usuario_id": usuario["id"]}, {"_id": 0}).sort("id", -1))
+    pedidos = list(pedidos_col.find({"email": usuario["email"]}, {"_id": 0}).sort("id", -1))
     return {"total": len(pedidos), "pedidos": pedidos}
 
 
@@ -478,7 +478,7 @@ def cambiar_estado(id: int, datos: CambioEstado, _: dict = Depends(solo_admin)):
 def listar_usuarios(_: dict = Depends(solo_admin)):
     usuarios = [publico(u) for u in usuarios_col.find({}, {"_id": 0}).sort("id", 1)]
     for u in usuarios:
-        u["pedidos"] = pedidos_col.count_documents({"usuario_id": u["id"]})
+        u["pedidos"] = pedidos_col.count_documents({"email": u["email"]})
     return {"total": len(usuarios), "usuarios": usuarios}
 
 
